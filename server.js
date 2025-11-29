@@ -1,6 +1,8 @@
+// Importando bibliotecas
 const express = require("express");
 const mongoose = require("mongoose");
 
+// Configurando conexão com o MongoDB
 mongoose.connect("mongodb://localhost:27017/orders");
 
 const OrderSchema = new mongoose.Schema({
@@ -18,7 +20,7 @@ const Order = mongoose.model("Order", OrderSchema);
 const app = express();
 app.use(express.json());
 
-// --- CREATE ---
+// --- CREATE --- Implementando método POST
 app.post("/order", async (req, res) => {
   try {
     const body = req.body;
@@ -42,20 +44,20 @@ app.post("/order", async (req, res) => {
   }
 });
 
-// --- GET ONE ---
+// --- GET ONE --- Implementando método para obter pedido
 app.get("/order/:id", async (req, res) => {
   const order = await Order.findOne({ orderId: req.params.id });
   if (!order) return res.status(404).json({ error: "Pedido não encontrado" });
   res.json(order);
 });
 
-// --- GET ALL ---
+// --- GET ALL --- Implementando endpoint para retornar todos os items
 app.get("/order/list", async (req, res) => {
   const orders = await Order.find();
   res.json(orders);
 });
 
-// --- UPDATE ---
+// --- UPDATE --- Endpoint de atualização
 app.put("/order/:id", async (req, res) => {
   const updated = await Order.findOneAndUpdate(
     { orderId: req.params.id },
@@ -66,7 +68,7 @@ app.put("/order/:id", async (req, res) => {
   res.json(updated);
 });
 
-// --- DELETE ---
+// --- DELETE --- Método para exclusão de item
 app.delete("/order/:id", async (req, res) => {
   const deleted = await Order.findOneAndDelete({ orderId: req.params.id });
   if (!deleted) return res.status(404).json({ error: "Pedido não encontrado" });
@@ -74,3 +76,4 @@ app.delete("/order/:id", async (req, res) => {
 });
 
 app.listen(3000, () => console.log("API rodando na porta 3000"));
+
